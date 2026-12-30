@@ -23,6 +23,8 @@ across a layer boundary. Complementary, not overlapping.
 - A file or module has grown large enough that "what does this actually do"
   no longer has a one-sentence answer
 
+Not for: design inside one class or function (naming, SOLID, error handling) — that's `engineering-standards`.
+
 ## Core checks
 
 **Module depth.** A good module has a simple interface hiding real
@@ -79,7 +81,11 @@ module's internals did, delete the old tests — replace, don't layer.
 surface, not one per endpoint. Operations a caller may retry (payments,
 writes over a network) take an idempotency key: claim it atomically,
 store a hash of the payload with it, and define what a duplicate request
-does while the first is still in flight.
+does while the first is still in flight. Derive the key from the intent
+(an order id), never from the attempt (a fresh UUID or a timestamp). A
+timed-out call has an unknown outcome, so record the intent before calling
+out. Keep keys longer than the longest path that can redeliver the request,
+a dead-letter replay included.
 
 ## Process
 

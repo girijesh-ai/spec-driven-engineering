@@ -42,12 +42,21 @@ SUPPRESSION = re.compile(
     r"|istanbul\s+ignore|c8\s+ignore|nosemgrep|#\s*nosec\b|NOSONAR"
     r"|pragma:\s*no\s*cover|//\s*nolint|#\[allow\(|@SuppressWarnings"
     r"|rubocop:disable|phpcs:ignore|biome-ignore|gitleaks:allow|Stryker\s+disable"
+    r"|\bas\s+any\b(?=\s*(?:[)\];,.}]|as\b|$))"  # a TS cast, not "as any other"
 )
 SKIPPED_TEST = re.compile(
     r"@pytest\.mark\.(skip|skipif|xfail)\b|\bpytest\.skip\(|@unittest\.skip"
     r"|@unittest\.expectedFailure|\b(it|test|describe|context)\.(skip|todo|only)\("
     r"|(?<![\w.])x(it|describe|test)\(|(?<![\w.])f(it|describe)\(|@Disabled\b|@Ignore\b"
     r"|\bt\.Skip(Now|f)?\(|#\[ignore\]"
+    r"|\bt\.(skip|todo)\("  # node:test context skip
+)
+# node:test options: test('name', { skip: true }, fn). Only the argument right
+# after the test name counts, so a { todo: 'buy milk' } fixture is not a skip.
+# The guard reads line by line: an options object split over lines is missed.
+NODE_TEST_OPTION = re.compile(
+    r"\b(?:it|test|describe|suite)\s*\(\s*(?:'[^']*'|\"[^\"]*\"|`[^`]*`)\s*,"
+    r"\s*\{[^}]*?\b(?P<marker>(?:skip|todo|only)\s*:\s*(?:true|['\"]))"
 )
 STUB = re.compile(
     r"\braise\s+NotImplementedError\b|throw\s+new\s+Error\(\s*['\"]not\s+implemented"
@@ -66,7 +75,15 @@ THRESHOLD = re.compile(
 )
 RELAXED_CONFIG = re.compile(
     r"\bstrict\w*[\"']?\s*[:=]\s*[\"']?false\b|\b(extend-)?ignore\s*[:=]"
-    r"|per-file-ignores|\bdisable\s*[:=]|[\"']off[\"']|\bwarn_unused_ignores\s*=\s*false",
+    r"|per-file-ignores|\bdisable\s*[:=]|[\"']off[\"']|\bwarn_unused_ignores\s*=\s*false"
+    r"|--test-timeout[= ]0\b|<(testFailureIgnore|skipTests|maven\.test\.skip)>\s*true"
+    r"|\bignoreFailures\s*=\s*true",
+    re.I,
+)
+# Strictness that loosens the bar when its line is removed and not re-added.
+STRICTNESS = re.compile(
+    r"-Werror\b|<failOnWarning>\s*true|\ballWarningsAsErrors\s*=\s*true"
+    r"|[\"']strict[\"']\s*:\s*true|--max-warnings[= ]0\b",
     re.I,
 )
 TEST_PATH_GLOBS = (
@@ -79,6 +96,7 @@ CONFIG_GLOBS = (
     "setup.cfg", "tox.ini", "pyproject.toml", "mypy.ini", ".pylintrc",
     "tsconfig*.json", ".golangci.*", ".rubocop.yml", "biome.json",
     "jest.config.*", "vitest.config.*", ".coveragerc", "package.json",
+    "pom.xml", "build.gradle", "build.gradle.kts",
 )
 # A CONSTRAINTS.md rule is a bullet (keyed by its text before the first
 # colon) or a table row (keyed by its first cell). A new row in a table
@@ -311,13 +329,21 @@ def scan_file(
             if marker:
                 findings.append(Finding(rule, diff.path, number, marker))
         if is_test_path(diff.path):
-            marker = first_match(SKIPPED_TEST, text)
+            option = NODE_TEST_OPTION.search(text)
+            marker = first_match(SKIPPED_TEST, text) or (option and option.group("marker"))
             if marker:
                 findings.append(Finding("SKIPPED_TEST", diff.path, number, marker))
         if matches_any(diff.path, CONFIG_GLOBS):
             marker = first_match(RELAXED_CONFIG, text)
             if marker:
                 findings.append(Finding("RELAXED_CONFIG", diff.path, number, marker))
+
+    if matches_any(diff.path, CONFIG_GLOBS):
+        kept = {m.lower() for _, t in diff.added for m in STRICTNESS.findall(t)}
+        for number, text in diff.removed:
+            marker = first_match(STRICTNESS, text)
+            if marker and marker.lower() not in kept:
+                findings.append(Finding("RELAXED_CONFIG", diff.path, number, f"removed {marker}"))
 
     if is_test_path(diff.path):
         removed = [(n, t) for n, t in diff.removed if ASSERTION.search(t)]

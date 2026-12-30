@@ -12,6 +12,8 @@ An agent reading a doc mid-task behaves differently from a person reading
 it end to end. This skill states the rules that make the difference, and
 governs every `SKILL.md` and doc in this repo.
 
+Not for: documents a person reads (specs, PR descriptions, handoffs). Those follow `plain-technical-writing`.
+
 ## Rules
 
 **Description leads with the trigger.** A `SKILL.md` frontmatter

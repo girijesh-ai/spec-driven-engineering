@@ -3,6 +3,92 @@
 Versions follow semver (`.claude-plugin/plugin.json`). Renaming a plugin or
 skill is a breaking change.
 
+## 2.3.1 — 2026-12-09
+
+The engineering skills from releases 2.2.0 to 2.3.1. The 2.3.0 release
+changed only product-management skills that this repo doesn't ship.
+
+- **`spec-from-idea`: one spec per story.** A bet handover, pitch or epic
+  now gets "which story are you on?", or a proposed split for the tech lead
+  to confirm, instead of one spec for the whole epic. Decisions several
+  stories share go in the first story's spec. `dev-workflow`'s routing says
+  the same. Why: on 8 Dec a handover led `spec-from-idea` to spec an entire
+  epic, while teams split an epic into stories and each engineer specs
+  their own.
+- **`grill-me`: decides the safe choices, asks the critical ones, thinks
+  on Opus.** Each question is sorted: facts are looked up; choices that
+  are cheap to undo and touch nothing critical are decided and listed
+  under `DECIDED FOR YOU:`; interfaces and schemas, data loss, security,
+  cost, scope and contradictions are always asked. "Ask me everything"
+  restores the full interview. Each round runs in an Agent subagent on
+  `opus`, since a skill's `model:` field covers only a typed `/grill-me`
+  turn. Why: on 8 Dec the interview asked about every point. Four rules
+  came from failing eval runs: the subagent reads `SKILL.md` itself (given
+  a summary, it decided database grants); how an Ask item is done is also
+  asked (it decided a delete's safeguards); an empty repo doesn't skip the
+  Opus round; new schemas count as Ask (it decided a new table's keys).
+- **`review-code`:** two modes. Spine mode (called by `implement`,
+  `finish-branch`, `simplify-code` or `code-audit`'s Lens 1) is unchanged.
+  Reviewer mode (a person asks for a review of a PR or branch) adds Step
+  9: it calls `code-audit` once on the same SHAs and appends its report.
+  The audit never changes READY. For a PR on GitHub or GitHub Enterprise
+  it drafts one `COMMENT` review and posts it only after an explicit yes.
+  A pasted diff skips the audit. Why: no skill called `code-audit`, so the
+  security lens ran only when asked for by name. In eval runs the review
+  first stopped at its Verdict, then skipped the call on large diffs, then
+  folded audit findings into "Blocking issues", so Step 9 now says to call
+  it whatever the size and keep the Audit section separate.
+- **`engineering-standards`:** Security gains rules for authorizing each
+  resource access, trusting a value by who wrote it (model output
+  included), guarding server-side fetches and deletes, password hashing
+  and session cookies, generic error bodies, and rotating a leaked secret.
+  Data gains separate response and storage types; Logging gains a request
+  ID. **`codebase-architecture`:** idempotency keys come from the intent,
+  a timed-out call is an unknown outcome, and keys outlive the longest
+  retry path. Adapted from agent-skills (MIT).
+- **`code-audit` (draft):** Lens 1 now also reads
+  `references/security-and-scale.md`: 9 security and 7 scale patterns that
+  a read of the code can show. Adapted from agent-skills' security and
+  performance checklists (MIT), cut to what `engineering-standards`
+  doesn't already say.
+- **`drawio-style`, `illustrated-diagram` (new, draft, opt-in):** a structural
+  diagram as a `.drawio` file in a plain, industry-standard style (C4,
+  UML sequence, BPMN-style flow, ER), and a one-idea explainer picture
+  (mirrored panels, big icons, Comic Neue under SIL OFL 1.1, OpenMoji icons
+  fetched per picture). Called by name; `simple` and
+  `plain-technical-writing` still default to Mermaid. Why: Mermaid
+  diagrams read as generated, and slides needed pictures that land one
+  idea rather than show structure.
+- **`engineering-standards`:** draft Java (`references/java.md`) and
+  TypeScript/Node (`references/typescript.md`) appendices, each from one
+  dry run of the spine (`research/2026-11-26-java-spine-dry-run.md`,
+  `research/2026-11-26-typescript-spine-dry-run.md`).
+
+## 2.2.0 — 2026-11-26
+
+The spine outside Python. Prompted by two dry runs of the full spine on a
+TypeScript and a Java app: both apps passed, but work landed on `main` and
+the floor guard missed TS and Java ways of loosening the bar.
+
+- **`implement`:** step 0 creates `feat/<short-name>` when work would
+  start on the default branch.
+- **`review-code` floor guard:** flags node:test skips (`{ skip: true }`,
+  `t.skip()`), `as any` casts, `--test-timeout=0`, Maven/Gradle test
+  bypasses (`testFailureIgnore`, `skipTests`, `ignoreFailures`), and
+  removed strictness flags (`-Werror`, `"strict": true`). Reads
+  `pom.xml` and `build.gradle*`.
+- **`engineering-standards`:** examples name each language's convention,
+  not Python's only; language appendices are `references/<language>.md`.
+- **`spec-from-idea`:** asks for the user's inputs (tickets, docs, PRD,
+  earlier attempts) before any hypothesis, and runs `grill-me` on every
+  architectural spec.
+- **`review-code`:** checks each finding against its callers and guards,
+  labels base defects apart from regressions, records the tree state.
+- **`test-driven-development`:** tests crash and rollback at the real
+  boundary. **`doubt-check`:** strips the author's reasoning, keeps
+  contradicting evidence.
+- Skill descriptions capped at 300 characters, with "Not for" lines.
+
 ## 2.1.0 — 2026-11-05
 
 Two ways to run `implement`, and a model per plan step

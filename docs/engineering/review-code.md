@@ -42,6 +42,13 @@ rules (removed, renumbered, a new exception, the file deleted or renamed
 away). If it can't run, the review says so — it never reports a failure to run as
 clean.
 
+**Does it run a security audit?**
+Only in reviewer mode: when a person asks it to review a PR, branch or
+diff (rather than `implement` or `finish-branch` calling it), it also runs
+`code-audit` on the same commits and appends that report. The audit never
+changes READY; the reviewer decides. For a PR, it drafts one comment-only
+review and posts it only after you say yes.
+
 **Why break the code on purpose during review?**
 That's the mutation spot-check: if a criterion's test stays green when
 the code it checks is broken, the test doesn't guard the criterion.

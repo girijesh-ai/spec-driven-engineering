@@ -1,6 +1,6 @@
 ---
 name: simple
-description: Use when asked to simplify, explain, or make a plain-language / visual version of a dense document (spec, design doc, RFC, ADR, technical proposal) for PMs, leadership, or new engineers — also triggers on "explain this doc", "make it understandable", "KISS version", "TL;DR with diagrams", "add pictures" — producing a companion plain-language explainer.
+description: Use when asked to simplify or explain a dense document (spec, design doc, RFC, ADR) for PMs, leadership, or new engineers — "explain this doc", "make it understandable", "KISS version", "TL;DR with diagrams", "add pictures" — producing a companion plain-language explainer.
 ---
 
 # simple

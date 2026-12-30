@@ -24,8 +24,10 @@ Skill tool with `implement` first.
 ## Process
 
 1. **Confirm review status.** If `review-code` hasn't been run against the
-   final state of the branch (not just an earlier step), run it now. Do not
-   proceed on a stale READY.
+   final state of the branch (not just an earlier step), run it now, in
+   spine mode.
+   NEVER merge, push or open a PR on a missing or stale READY: the
+   unreviewed commits reach the main branch with nobody having checked them.
 2. **Confirm every spec Success Criterion is either met or explicitly
    marked not applicable.** An open criterion is a reason to go back to
    `implement`, not a footnote in the PR description.
@@ -99,7 +101,7 @@ Skill tool with `implement` first.
 | Trusting an earlier READY after more commits landed | Re-run review-code against the branch's current state before finishing |
 | Treating an open Success Criterion as a PR-description footnote | Go back to implement — it's not done until every criterion is met or explicitly N/A |
 | Discarding unexpected uncommitted changes to get a clean status | Investigate first — it may be someone's in-progress work |
-| Force-pushing or rewriting shared history without asking | Confirm with the user before any destructive git operation |
+| Force-pushing or rewriting shared history without asking | NEVER do it without the user's yes: it deletes commits other people have pulled |
 | Writing the PR description from memory instead of the spec | Pull Context and Goals straight from the spec — it's already the accurate version |
 | "Tests pass" as the whole Evidence section | One line per Success Criterion: the command and its result |
 | Merging a one-way door with no rollback plan | Name the revert path first; if there isn't one, get an explicit yes from the owner |

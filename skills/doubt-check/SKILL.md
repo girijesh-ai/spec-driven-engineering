@@ -39,7 +39,9 @@ yourself.
 2. **Extract.** Gather the artifact (the code, schema, or conclusion) and
    the contract it must satisfy — the relevant spec Success Criteria, or
    the bug's red-capable command. Leave out your reasoning, alternatives
-   you rejected, and how confident you are. If the artifact is too big to
+   you rejected, and how confident you are. Strip reasoning, not
+   evidence: a caller, guard or test that contradicts the claim goes in
+   the unit. If the artifact is too big to
    hold in one read, split it and doubt the parts.
 3. **Doubt.** Dispatch a fresh subagent with the artifact and contract
    only, never the claim: a stated conclusion invites agreement. Give it

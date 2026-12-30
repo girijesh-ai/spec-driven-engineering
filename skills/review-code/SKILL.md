@@ -1,6 +1,6 @@
 ---
 name: review-code
-description: Use when about to commit, push, or open a PR for any non-trivial change, or when asked to review a change or diff — including a diff pasted inline rather than on a branch — the last gate that checks it against its spec and the engineering standards before it ships.
+description: Use when about to commit, push, or open a PR for any non-trivial change, or asked to review a diff, on a branch or pasted inline — grades it against the spec's numbered success criteria (SC-n), separates new regressions from older defects, and returns READY or the blocking fixes.
 ---
 
 # review-code
@@ -20,6 +20,16 @@ show.
 - Before every commit inside `implement` (per-step, not just at the end)
 - Before `git push` or opening a PR
 - Any time you're about to claim a change is "done"
+
+Not for: auditing a whole repo or an inherited branch (`code-audit`), or resolving merge conflicts (`resolve-merge-conflicts`).
+
+## Spine mode and reviewer mode
+
+- **Spine mode:** another skill called you (`implement`, `finish-branch`,
+  `simplify-code`, or `code-audit`'s Lens 1). Run Steps 1–8 and stop.
+- **Reviewer mode:** a person asked you directly to review a PR, branch or
+  diff. Run Steps 1–8, then Step 9, which adds `code-audit`'s security
+  and scale lens. Spine mode never calls `code-audit`.
 
 ## Finding the spec
 
@@ -44,6 +54,10 @@ inside `implement`) the work isn't in HEAD yet: review `git diff <base>`,
 which runs to the working tree, plus untracked files from `git status
 --porcelain`. `<base>...HEAD` would miss all of it. Confirm the diff is
 non-empty — reviewing an empty or wrong range reports READY on nothing.
+Then check that `git status --porcelain` lists only files in that diff:
+edits from another session or worktree are not part of this change, so
+name them and review without them. Say in the Scope section whether the
+tree was clean or dirty, with HEAD.
 List every changed file and the total additions/deletions. State in one
 sentence what the change is trying to do.
 
@@ -98,9 +112,9 @@ For every resource allocated in the changed code (connections, file
 handles, locks, background tasks, external clients): trace every early
 return (validation failure, auth failure, capacity check, dependency
 absent). Was the resource allocated before that return? If yes, is it
-released on that path? Check `try/finally`, context managers, and
-equivalent cleanup constructs are actually reached on all paths, not just
-the happy one.
+released on that path? Check that the cleanup construct (`try/finally`,
+a Python `with`, Java try-with-resources, a JS `finally` or `using`) is
+actually reached on all paths, not just the happy one.
 
 For every external dependency touched (network call, database, queue, LLM
 API): what happens if it's absent/unconfigured, times out, returns
@@ -158,6 +172,9 @@ Report each axis's findings as they came; never re-rank across axes.
 
 ### Step 8 — Structured report
 
+In reviewer mode the report isn't finished at the Verdict: go on to
+Step 9, which fills the Audit section, before ending your turn.
+
 ```markdown
 ### Scope
 Files changed, additions/deletions, one-paragraph summary of intent.
@@ -187,6 +204,9 @@ What's done well and correct — don't skip this, it's signal too.
 ### Verdict
 READY — no confirmed Critical or Required issues; spec criteria met or not applicable, or the spec axis was explicitly skipped (no spec).
 NEEDS FIXES — N confirmed Critical/Required issues listed above.
+
+### Audit (code-audit)
+Reviewer mode only: Step 9's output. Spine mode leaves this section out.
 ```
 
 **Severity** is a second label on every finding, separate from
@@ -203,11 +223,50 @@ confirmed/plausible (which is confidence):
 Do not report READY while any confirmed Critical or Required issue is
 open.
 
+**Before reporting a finding as confirmed**, check it against the callers,
+guards and tests that reach the changed code; drop it if they rule it out.
+Label a defect already in the base separately from a regression this
+change adds, and don't let it block READY. Zero findings is a valid
+result.
+
+### Step 9 — Reviewer mode only: audit, then offer to post
+
+1. Call the Skill tool with `code-audit` on the scope Step 1 pinned (same
+   HEAD and base). Append its report under `### Audit (code-audit)`,
+   below the Verdict, leaving out findings already listed above at the
+   same `path:line`. Call it whatever the diff's size: your own security
+   pass doesn't replace it, because the audit reads past the diff to
+   callers and entry points. The audit doesn't change the verdict: the
+   PR is someone else's, and the person reviewing decides what blocks it.
+   So keep it in its own section: folding its findings into the review's
+   issue list makes them read as blocking.
+2. If the scope is a PR on GitHub or GitHub Enterprise, draft one review:
+   a summary body (verdict, finding counts, `Not checked:`), plus one
+   inline comment per confirmed Critical/Required issue and per audit
+   Must fix or Should fix finding whose line is in the diff. Findings
+   outside the diff, and Nice to have, go in the summary body. No `@`
+   mentions; secrets redacted.
+3. Show the whole draft, then ask: post it, post without some numbers, or
+   don't post. A PR comment notifies the author and can't be taken back,
+   so post nothing without an explicit yes.
+4. On yes, write the review JSON to a temp file outside the repo and post
+   it with `gh api repos/<owner>/<repo>/pulls/<n>/reviews --method POST
+   --input <file>`, with `GH_HOST` set to the PR's host when it isn't
+   github.com. The body is `{"commit_id": <HEAD>, "event": "COMMENT",
+   "body": ..., "comments": [{"path", "line", "side": "RIGHT", "body"}]}`.
+   The event is always `COMMENT`, never `APPROVE` or `REQUEST_CHANGES`.
+   Report the review's URL.
+
+A branch, or a PR on another host, gets the report only. A pasted diff
+has no commits for `code-audit` to read past: skip this step and add
+`Audit skipped: pasted diff, no commits to audit.` under the Verdict.
+
 ## Common rationalizations
 
 | Rationalization | Reality |
 |---|---|
 | "The diff looks fine, no need to open the files" | Bugs hide in the unchanged code around the diff. Read the complete files |
+| "Reviewer mode, but the diff is small: I'll do the audit's security pass myself" | Call `code-audit` anyway. A pass you write inline, even under an Audit heading, isn't the audit |
 | "There's no spec, so Axis 1 passes" | Report "spec axis skipped — no spec found". A missing spec is never a pass |
 | "The signature change is small, callers will be fine" | Grep every caller. A correct-looking diff can break all of them |
 | "The test for that criterion exists, so it's met" | Run it — then break the code once and run it again. A check that can't fail guards nothing |
@@ -222,6 +281,7 @@ open.
 - Floor guard missing from the report
 - Behaviour in the diff that no criterion mentions, unreported
 - Every finding marked Nit
+- Reviewer mode: a report that ends at the Verdict, with no `### Audit (code-audit)` section
 
 ## Verification
 
@@ -232,9 +292,10 @@ Before issuing the verdict:
 - [ ] At least one mutation spot-check ran and went red
 - [ ] Floor guard exit code is in the report
 - [ ] Every changed file was read in full and every changed public symbol grepped
+- [ ] Reviewer mode: `code-audit` ran on the same SHAs, and nothing was posted without a yes
 
 ## Next
 
 Inside `implement` (one step): READY returns to `implement` to commit;
 NEEDS FIXES returns to it to fix. On the whole branch: READY means call
-the Skill tool with `finish-branch`.
+the Skill tool with `finish-branch`. Reviewer mode ends at Step 9.

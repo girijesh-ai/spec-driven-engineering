@@ -17,11 +17,14 @@ REQUIRED_DOC_SECTIONS = (
 )
 # Promoted skill docs live only in these buckets (CLAUDE.md); their files are
 # validated as skill docs.
+# Registries that install skills cap the trigger text; 300 is the tightest known.
+MAX_DESCRIPTION_CHARS = 300
 DOC_BUCKETS = ("engineering", "productivity")
 # Artifact dirs hold the dated files spec-from-idea and plan-from-spec tell
 # users to write (docs/specs/YYYY-MM-DD-<topic>.md, docs/plans/...) — not skill
-# docs, so their files are skipped rather than scanned by filename.
-DOC_ARTIFACT_DIRS = ("specs", "plans")
+# docs, so their files are skipped rather than scanned by filename. docs/diagrams/
+# holds draw.io masters, their PNG exports and the notes beside them.
+DOC_ARTIFACT_DIRS = ("specs", "plans", "diagrams")
 # Discipline skills hold a line under pressure; writing-for-agents requires
 # each to close with these three sections.
 DISCIPLINE_SKILLS = (
@@ -71,6 +74,11 @@ def check_skill_frontmatter(errors: list[str]) -> None:
         description = fields.get("description", "")
         if not description.startswith("Use when"):
             errors.append(f"{path}: description must start with 'Use when'")
+        if len(description) >= MAX_DESCRIPTION_CHARS:
+            errors.append(
+                f"{path}: description is {len(description)} chars, "
+                f"must be under {MAX_DESCRIPTION_CHARS}"
+            )
         if not re.search(r"^Status:\s*(draft|stable)\s*$", text, re.M):
             errors.append(f"{path}: missing 'Status: draft' or 'Status: stable' line")
 

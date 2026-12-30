@@ -29,6 +29,8 @@ If you're told what the next session is for ("hand off for the review",
 "for the migration step"), shape the doc around that: lead with what that
 session needs and drop what it doesn't.
 
+Not for: a record of finished work. The commits and `finish-branch`'s report hold that.
+
 ## What goes in a handoff doc
 
 A colleague may read it cold. Call the Skill tool with
@@ -84,8 +86,9 @@ original changes.
    already finished.
 4. **Skip narrative.** No "then I tried X, which didn't work, so I tried
    Y" — only what's true now and what's next.
-5. **Redact.** Replace secrets, tokens, and personal data in commands and
-   outputs with `<REDACTED>` before writing the file.
+5. **Redact.** You MUST replace secrets, tokens, and personal data in
+   commands and outputs with `<REDACTED>` before writing the file: other
+   agents and people read it, and it outlives the session.
 6. **Save it outside the repo** — the OS temp directory, unless the user
    names a place — so it isn't committed with the work. Give the user the
    full path.

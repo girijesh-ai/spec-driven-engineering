@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Use when writing or changing code — a plan step, feature, or bugfix; starting an approved plan ("go") in code-auto or code-journey; resuming one already in progress ("carry on", "continue", "next"); or a small one-off change asked for with no spec or plan, such as adding a function to an existing file — turns it into committed, verified code.
+description: Use when writing or changing code — a plan step, feature, or bugfix; starting an approved plan ("go") in code-auto or code-journey; resuming one ("carry on", "next"); or a small one-off change with no spec or plan, such as adding a function — turns it into committed, verified code.
 ---
 
 # implement
@@ -20,6 +20,8 @@ independently usable and independently improvable.
 - A single well-understood bugfix or small change, where the "plan" is one
   step held in your head rather than a written document
 
+Not for: a bug whose cause isn't known yet (`debug-systematically` first), or restructuring working code with no behaviour change (`simplify-code`).
+
 ## No-spec / no-plan fallback
 
 If no plan or spec is found, do not silently proceed as if one exists.
@@ -34,8 +36,12 @@ against beyond what's obviously implied by the request.
 0. **Start from a clean baseline.** Run `git status --porcelain`. If it
    shows changes other than the spec and plan, stop and ask whether to
    commit, stash or keep them: a step's commit must not absorb someone
-   else's work. Then discover the project's test, build, and typecheck
-   commands (read the repo — never assume `npm test`), run the suite once,
+   else's work. If you're on the default branch (`main`, `master`, or
+   what `origin/HEAD` points to), create `feat/<short-name>` from it and
+   say so in one line: commits on the default branch leave `finish-branch`
+   nothing to merge. On any other branch, stay. Then discover the
+   project's test, build, and typecheck commands (read the repo — never
+   assume `npm test`), run the suite once,
    and note the result. If it's already red, say so and ask before
    building on it — otherwise a failure later can't be blamed on the step
    that caused it.
@@ -72,7 +78,7 @@ against beyond what's obviously implied by the request.
    for a reason you don't understand, or a build that breaks, is not
    something to push past to the next step. Preserve the output, call the
    Skill tool with `debug-systematically`, and resume only once it's green.
-6. **Call the Skill tool with `review-code` before each commit** — not
+6. **Call the Skill tool with `review-code` (spine mode) before each commit** — not
    just at the end of the whole plan. Catching a standards or
    spec-compliance problem one step late is cheaper than catching it after
    five steps built on top of it.

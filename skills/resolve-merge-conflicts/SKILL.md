@@ -17,6 +17,8 @@ but silently drops one side's actual intent.
 
 - Any `git merge`/`git rebase` that stops with conflict markers
 
+Not for: deciding between merge, rebase or PR. That's `finish-branch`.
+
 ## Process
 
 1. **Read both commit messages/PR context for the conflicting change**,

@@ -23,9 +23,27 @@ here.
 Skip for: typo fixes, one-line config changes, anything an existing spec
 already covers.
 
+## Size the input first
+
+A bet handover (`handover.md`), a pitch or an epic usually holds several
+stories: pieces one engineer can ship and get reviewed on their own. Don't
+spec the whole of it. Ask which story this engineer is working on (its
+tracker key), then spec only that story. Read the pitch and handover as
+context, and carry over only the success criteria and `[blocks bet]` items
+that story owns.
+
+If the epic has no stories yet, propose a split in chat, one line per
+story: title, outcome, depends on. Flag every decision several stories
+share (a data model, an API): the first story that needs it owns that
+decision in its spec, and later stories link to it. The tech lead confirms
+the split and creates the tickets; this skill never writes to the tracker.
+Then spec the story they pick. Spec a whole epic only when the user says
+to.
+
 ## Classify first
 
-State the classification out loud before asking anything else:
+Once the scope is one story, state the classification out loud before
+asking anything else:
 
 - **Spike** — a feasibility question ("can we...", "is this possible").
   Output is an answer, not a spec. State the question and probe plan in
@@ -51,8 +69,19 @@ question, the restate, the design, the spec file. Before the first
 question, call the Skill tool with `plain-technical-writing` and follow it
 throughout. Simpler words, never less precision.
 
-1. **Check existing context first** — files, docs, prior specs, the
-   project's `GLOSSARY.md` and ADRs if present — before asking anything.
+1. **Ask for the inputs, then check existing context.** Right after the
+   classification, in a message of its own, ask for what only the user
+   can hand over: the requirement or PRD file, the tickets, design docs,
+   threads, and earlier attempts at the same problem (PRs, rejected
+   fixes). If the request names something you can't open (a ticket id, a
+   doc link, a private repo), list each one and ask for access or the
+   pasted text. Then stop: no hypothesis or design question until the
+   material is in, or the user says to go without it. Skip the ask only
+   when the user has already said nothing else exists. Earlier attempts
+   matter most: a rejected fix tells you which approach already failed.
+
+   Then read everything: what the user handed over, plus files, docs,
+   prior specs, the project's `GLOSSARY.md` and ADRs if present.
    Facts are your job: look them up (or dispatch a subagent) instead of
    asking. Decisions are the user's. If a requirement's terms are vague,
    overloaded, or used inconsistently, call the Skill tool with
@@ -66,9 +95,7 @@ throughout. Simpler words, never less precision.
    one sentence in the user's own words; `GUESS:` is the answer plus one
    "because", at most 2 sentences. Any term a new graduate engineer
    wouldn't know, including the project's own names, gets a short gloss
-   in brackets the first time. With the
-   first question, ask once: "Is there a ticket, doc or thread I should
-   read first?" Ask one at a time only for decisions that change the
+   in brackets the first time. Ask one at a time only for decisions that change the
    design; list the low-stakes guesses under `ASSUMPTIONS I'M MAKING:` so
    the user can correct them all in one reply. Word the
    question so "yes" accepts the guess: "Keep exports under 10k rows?",
@@ -107,8 +134,12 @@ throughout. Simpler words, never less precision.
 7. **Present the design in sections**, confirming each one lands before
    moving to the next.
 8. **Architectural only:** write the spec to
-   `docs/specs/YYYY-MM-DD-<topic>.md` using the template below, then stop.
-   Planning happens in a later turn, after the user has read the file.
+   `docs/specs/YYYY-MM-DD-<topic>.md` using the template below.
+9. **Architectural only:** call the Skill tool with `grill-me` on the
+   written file. Put each resolved answer back into the spec, then stop.
+   Planning happens in a later turn, after the user has read the grilled
+   file. Bounded designs skip this step: a few sentences in chat cost
+   less to fix than to grill.
 
 ## Required spec sections (architectural)
 
@@ -191,7 +222,11 @@ spec first, then the plan, then the code — never the code alone.
 - A Goal or criterion no one asked for and no stated constraint requires
 - A queue, cache, background job, new service, or plugin point in a design with no scale number behind it
 - An "Assumptions" section that is empty on an architectural spec
+- A hypothesis or design question before the user was asked for tickets, docs and earlier attempts
+- Designing around a ticket or doc the user named that you never opened
 - Starting `plan-from-spec` in the same turn the spec file was written
+- An architectural spec handed to `plan-from-spec` without a `grill-me` pass
+- One spec covering a whole epic, pitch or handover the user didn't ask to spec whole
 - Code changed to match a new requirement while the spec still says the old one
 
 ## Verification
@@ -201,6 +236,7 @@ Before calling the spec done, confirm with evidence, not memory:
 - [ ] No "TBD", placeholder, or vague requirement remains
 - [ ] No two sections contradict each other
 - [ ] One coherent spec — not two independent pieces that should be split
+- [ ] It covers one story, unless the user asked for the whole epic
 - [ ] Every Success Criterion has a number, one reading, and a command
 - [ ] Every Goal traces to something the user said or a stated constraint
 - [ ] Scale and lifetime are stated, and the minimal approach was shown
@@ -208,8 +244,10 @@ Before calling the spec done, confirm with evidence, not memory:
 - [ ] Every Non-Goal has a reason, and the tempting cuts are listed
 - [ ] The spec passes `plain-technical-writing`'s Verification list
 - [ ] The user gave an explicit yes on the six-line restate and on the approach
+- [ ] Every ticket or doc the user named was read, or the user said to go without it
+- [ ] Architectural: `grill-me` ran on the written file and its answers are in the spec
 
 ## Next
 
-Once the user has approved the written spec, call the Skill tool with
-`plan-from-spec`.
+Once the user has approved the written spec (grilled, if architectural),
+call the Skill tool with `plan-from-spec`.

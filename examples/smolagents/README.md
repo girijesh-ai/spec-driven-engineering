@@ -1,4 +1,4 @@
-# Case study: spec-driven-engineering vs. a real AI framework
+# Case study: sde vs. a real AI framework
 
 **Target:** [`huggingface/smolagents`](https://github.com/huggingface/smolagents)
 — Apache-2.0, Python, 700+ open issues, actively maintained. Not a toy
