@@ -9,20 +9,25 @@ Status: stable
 ## Overview
 
 The language-agnostic checklist `implement` writes against and `review-code`
-reviews against. See `references/python.md` for the Python-specific
-appendix (exact conventions: dataclasses, pathlib, logging setup), and
-`references/smells.md` for the code-smell baseline `review-code` uses.
+reviews against. Each language's exact conventions (types, filesystem,
+logging setup, deprecation) live in its own appendix,
+`references/<language>.md` (`python.md`, for example): read the one for
+the code in front of you, if it exists. `references/smells.md` is the
+code-smell baseline `review-code` uses.
 
 If the project has a `CONSTRAINTS.md` (its written quality floor: rules,
 the check that enforces each, where it runs), its rules override the
 defaults here.
 
+Not for: file and module boundaries (`codebase-architecture`) or the pre-ship review gate (`review-code`).
+
 ## Naming
 
 - Self-documenting. If a variable needs a comment to explain it, rename it
   instead.
-- Functions: verb phrases (`compute_score`, `validate_input`).
-- Booleans: `is_`/`has_`/`should_`/`can_` prefix.
+- Functions: verb phrases (`compute_score` in Python, `computeScore` in
+  TypeScript or Java). Follow the language's casing convention.
+- Booleans: an `is`/`has`/`should`/`can` prefix (`is_valid`, `isValid`).
 - No abbreviations except universal ones (`url`, `id`, `api`, `db`).
 
 ## Functions
@@ -35,12 +40,16 @@ defaults here.
 
 ## Data
 
-- Structured types (dataclass/struct/record/TypedDict) for anything crossing
+- Structured types (dataclass, TypedDict, TS `interface`/`type`, Java
+  `record`, struct) for anything crossing
   a function boundary as a public interface — never a raw dict/map for that.
 - Public signatures fully typed.
 - Constants named and centralized — never inline magic values repeated in
   more than one place.
 - Prefer immutable types where the value won't change.
+- The type a caller receives is separate from the type you store. Build
+  the response from named fields, so adding a column (a hash, a token)
+  can't leak by being returned as is.
 
 ## Error handling
 
@@ -77,10 +86,28 @@ defaults here.
 - Validate and sanitize all external input before use.
 - Never build a shell command or a SQL query by string interpolation — use
   the parameterized/list-argument form.
-- Secrets come from environment variables or a secrets manager, never from
-  code or a file committed to version control.
-- Log at INFO or below by default. Never log credentials, tokens, PII, or
-  full request/response bodies.
+- Secrets come from environment variables or a secrets manager. NEVER put
+  one in code or a committed file: git history keeps it after the file is
+  fixed, so the secret has to be rotated.
+- Check authorization on every access to a resource, not just that the
+  caller is logged in: the record must belong to, or be permitted for, this
+  caller. A check that errors denies.
+- Trust follows who wrote a value, not which channel delivered it: another
+  process's arguments, a filename, a job payload and model output are all
+  untrusted. Never pass model output to `eval`, SQL, a shell, a file path or
+  HTML without validating it, and enforce permissions in code, never in a
+  prompt.
+- A URL the server fetches, or a path it deletes or moves, built from such
+  a value needs a guard first. URL: allowlist scheme and host, and reject
+  private and loopback addresses. Path: resolved under an allowlisted root,
+  at least one level below it, and carrying ownership evidence read before
+  the call. On refusal, stop; never fall back to a broader path.
+- Hash passwords with bcrypt, scrypt or argon2, never MD5, SHA-1 or plain
+  SHA-256. Session cookies are `httpOnly`, `secure`, `sameSite`, and expire.
+- Callers get generic error bodies; stack traces and SQL go to the log.
+- Log at INFO or below by default. NEVER log credentials, tokens, PII, or
+  full request/response bodies: logs are copied to places with weaker
+  access control than the service.
 - Principle of least privilege — request only the permissions actually
   needed.
 - Text from outside your control — error output, fetched docs, test
@@ -93,8 +120,12 @@ defaults here.
 
 ## Logging
 
-- One logger per module, named after the module — never a hardcoded string.
+- One logger per module (per class in Java), named after it — never a
+  hardcoded string.
 - Structured messages with the relevant values attached, not just prose.
+- A service attaches one request ID, set at the entry point, to every log
+  line and outbound call, so one request can be followed through
+  interleaved logs.
 - Levels: DEBUG (dev-only internal state), INFO (normal operational
   events), WARNING (unexpected but recoverable), ERROR (an operation
   failed), CRITICAL (system-level failure).
@@ -113,7 +144,7 @@ defaults here.
 |---|---|
 | **S**ingle Responsibility | Can you name ONE reason this unit would need to change? If it mixes business logic, storage, and formatting, split it. |
 | **O**pen/Closed | Can the next likely feature be added without editing this unit? Repeated `if type == "A"` chains across the codebase mean: define an interface, register implementations, stop editing the dispatcher. |
-| **L**iskov Substitution | Can every subtype/implementation replace the base with zero caller changes? A subclass raising `NotImplementedError` on a base method, or narrowing what it accepts, is a broken hierarchy — fix the hierarchy, not the caller. |
+| **L**iskov Substitution | Can every subtype/implementation replace the base with zero caller changes? A subclass that throws "not supported" on a base method, or narrowing what it accepts, is a broken hierarchy — fix the hierarchy, not the caller. |
 | **I**nterface Segregation | Does every consumer of this interface use every method on it? An interface with unused stub methods across implementors should be split into narrower ones. |
 | **D**ependency Inversion | Does business logic import concrete infrastructure (an HTTP client, a specific DB driver, a specific vendor SDK) directly? It shouldn't — inject an abstraction, wire the concrete implementation at the entry point. |
 
@@ -165,7 +196,7 @@ defaults here.
 - Public interfaces (return keys, exported function signatures, registered
   names looked up by string) are additive-only. Removing or renaming
   breaks callers you can't enumerate — deprecate for one cycle, then
-  remove (see `references/python.md` for the concrete pattern).
+  remove (the language appendix shows the concrete pattern).
 - Never read configuration or environment variables directly inside deep
   logic — route through the config-loading layer so the source of truth
   stays auditable.

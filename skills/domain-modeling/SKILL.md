@@ -23,6 +23,8 @@ spec is finalized, not after the code reveals the ambiguity.
 - A spec's Non-Goals section is hard to write because the boundary of what
   the feature covers isn't clear yet
 
+Not for: naming things in code (`engineering-standards`) or writing the spec itself (`spec-from-idea`).
+
 ## Process
 
 0. **Read the project's `GLOSSARY.md` and ADRs first**, if they exist.

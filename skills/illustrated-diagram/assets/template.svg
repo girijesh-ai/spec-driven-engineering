@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
+  <!-- Copy this file next to the picture, rename it, then edit. Icons sit next to it (href="1F916.svg"). render.py fills in __FONT_DIR__. -->
+  <style>
+    @font-face { font-family: "Comic Neue"; font-weight: 400;
+      src: url("__FONT_DIR__/ComicNeue-Regular.ttf"); }
+    @font-face { font-family: "Comic Neue"; font-weight: 700;
+      src: url("__FONT_DIR__/ComicNeue-Bold.ttf"); }
+    text { font-family: "Comic Neue"; fill: #1a1a1a; }
+    .title { font-size: 30px; font-weight: 700; }
+    .panel { font-size: 24px; font-weight: 700; }
+    .label { font-size: 22px; font-weight: 700; text-anchor: middle; }
+    .sub   { font-size: 17px; fill: #777; text-anchor: middle; }
+    .bad   { fill: #c62f3d; }
+    .good  { fill: #1f8a7a; }
+    .credit { font-size: 12px; fill: #999; }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="tip-good" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#1f8a7a"/>
+    </marker>
+  </defs>
+
+  <text class="title" x="40" y="56">Title: the one idea, in plain words</text>
+
+  <!-- Left panel: the problem -->
+  <text class="panel bad" x="40" y="116">Without it</text>
+  <image href="1F4DD.svg" x="80" y="150" width="120" height="120"/>
+  <text class="label" x="140" y="298">idea</text>
+  <text class="sub" x="140" y="322">one grey subline</text>
+  <!-- Fat grey flow arrow: x y start, 40 shaft, 26 head -->
+  <path d="M225 210 h40 v-14 l26 24 l-26 24 v-14 h-40 z" fill="#b8bcc4"/>
+  <image href="1F916.svg" x="320" y="150" width="120" height="120"/>
+  <text class="label" x="380" y="298">step</text>
+  <text class="sub bad" x="380" y="322">what goes wrong</text>
+
+  <!-- Dashed divider between the mirrored panels -->
+  <line x1="600" y1="100" x2="600" y2="500" stroke="#c9ccd2" stroke-width="3" stroke-dasharray="10 10"/>
+
+  <!-- Right panel: the fix, same positions as the left panel -->
+  <text class="panel good" x="640" y="116">With it</text>
+  <image href="1F4DD.svg" x="680" y="150" width="120" height="120"/>
+  <text class="label" x="740" y="298">idea</text>
+  <text class="sub" x="740" y="322">one grey subline</text>
+  <path d="M825 210 h40 v-14 l26 24 l-26 24 v-14 h-40 z" fill="#b8bcc4"/>
+  <image href="1F916.svg" x="920" y="150" width="120" height="120"/>
+  <text class="label" x="980" y="298">step</text>
+  <text class="sub good" x="980" y="322">what the fix changes</text>
+
+  <!-- Thin pointer arrow to a callout -->
+  <path d="M980 340 C 980 390, 940 400, 900 410" fill="none" stroke="#1f8a7a" stroke-width="3" marker-end="url(#tip-good)"/>
+  <rect x="700" y="390" width="200" height="56" rx="14" fill="#fff" stroke="#1f8a7a" stroke-width="4"/>
+  <text class="label good" x="800" y="426">callout</text>
+
+  <text class="credit" x="40" y="540">Icons: OpenMoji (openmoji.org), CC BY-SA 4.0</text>
+</svg>

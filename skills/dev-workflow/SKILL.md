@@ -14,6 +14,8 @@ finish-branch`) plus supporting skills that plug into it. This skill is
 the routing table, plus the operating rules and phase boundaries every
 other skill assumes. It does no task work itself.
 
+Not for: doing the task itself. Once the route is clear, go to the skill it names.
+
 ## Routing
 
 ```dot
@@ -54,9 +56,11 @@ digraph routing {
 | You're here | Go to |
 |---|---|
 | Idea, nothing written down | `spec-from-idea` |
+| A bet handover or an epic | `spec-from-idea`, one story at a time |
 | Spec exists, no plan yet | `plan-from-spec` |
 | Plan exists, writing code | `implement` (which calls `test-driven-development`) |
 | Code written, about to commit | `review-code` |
+| Reviewing someone's PR or branch | `review-code` (reviewer mode: also runs `code-audit`) |
 | Review passed | `finish-branch` |
 | Bug or unexpected behavior | `debug-systematically` |
 | Conflict markers after merge/rebase | `resolve-merge-conflicts` |

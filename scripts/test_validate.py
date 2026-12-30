@@ -118,5 +118,33 @@ class CheckDisciplineSections(unittest.TestCase):
             self.assertTrue(all("'## Red flags'" in e for e in errors), errors)
 
 
+class CheckSkillFrontmatter(unittest.TestCase):
+    def setUp(self) -> None:
+        original_root = validate.REPO_ROOT
+        self.addCleanup(setattr, validate, "REPO_ROOT", original_root)
+
+    def _errors_for_description(self, description: str) -> list[str]:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / "skills" / "demo"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                f"---\nname: demo\ndescription: {description}\n---\n\n# demo\nStatus: draft\n"
+            )
+            validate.REPO_ROOT = root
+            errors: list[str] = []
+            validate.check_skill_frontmatter(errors)
+            return errors
+
+    def test_description_at_limit_is_flagged(self) -> None:
+        description = "Use when " + "x" * (validate.MAX_DESCRIPTION_CHARS - 9)
+        errors = self._errors_for_description(description)
+        self.assertTrue(any("chars, must be under" in e for e in errors), errors)
+
+    def test_description_under_limit_is_clean(self) -> None:
+        description = "Use when " + "x" * (validate.MAX_DESCRIPTION_CHARS - 10)
+        self.assertEqual(self._errors_for_description(description), [])
+
+
 if __name__ == "__main__":
     unittest.main()

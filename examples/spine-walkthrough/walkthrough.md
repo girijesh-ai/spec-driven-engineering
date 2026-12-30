@@ -93,4 +93,4 @@ Success criteria SC1–SC6 met (see spec). Tests: tests/sync/test_retry.py.
 Six measurable evals were written **once** in the spec, carried as per-step
 verifications in the plan, used as the per-step acceptance bar in `implement`,
 and became the primary axis of the review — the same six checks, all the way
-through. That thread is what `spec-driven-engineering` exists to keep intact.
+through. That thread is what `sde` exists to keep intact.

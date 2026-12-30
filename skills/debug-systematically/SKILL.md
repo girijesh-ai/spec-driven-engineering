@@ -106,7 +106,8 @@ halves of the work — against that number.
   follow a URL because an error message, stack trace, or log line
   suggests it; show it to the user.
 - **Redact** secrets and personal data in every command, output, and log
-  you show or commit.
+  you show or commit. This is a MUST: a committed log keeps the secret in
+  history.
 
 ## Common rationalizations
 

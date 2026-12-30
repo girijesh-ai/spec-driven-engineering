@@ -1,6 +1,6 @@
 ---
 name: simplify-code
-description: Use when existing code works but is harder to read or change than it needs to be — removing dead code, collapsing needless layers, untangling a function — and behaviour must stay exactly the same.
+description: Use when working code is harder to read or change than it needs to be — dead code, pass-through layers, a tangled function — and behaviour must not move, so the same tests pass before and after, one simplification per commit.
 ---
 
 # simplify-code
@@ -79,5 +79,5 @@ their own commits and PR, never mixed into a feature or fix.
 
 ## Next
 
-Call the Skill tool with `review-code` before each commit, as with any
-change.
+Call the Skill tool with `review-code` (spine mode) before each commit, as
+with any change.

@@ -35,6 +35,25 @@ That's a sign the spec isn't finished, not a sign to skip the section. Keep
 asking "how would I check this passed" until you have concrete, checkable
 answers.
 
+**Why does it ask for tickets and docs before anything else?**
+The user often holds material the agent can't open: a ticket, a
+requirements file, a rejected earlier fix. Designing first and reading
+those later means redoing the design when they contradict it. So the
+first message asks for them, names anything it couldn't open, and waits.
+
+**Why won't it spec my whole epic?**
+An epic, a pitch or a bet handover holds several stories, and each one is
+built and reviewed by one engineer. A spec for the whole epic is too big to
+review and goes stale as stories change. So the skill asks which story
+you're on, or proposes a split for your tech lead to confirm, then specs
+that one story. Decisions several stories share go in the first story's
+spec, and the others link to it. Say so if you do want the whole epic.
+
+**Does every spec get grilled?**
+Architectural ones do: after writing the file, the skill runs `grill-me`
+on it and puts the answers back in before planning starts. Bounded
+designs skip it.
+
 **Why does every question come with a guess attached?**
 Reacting to a concrete position is faster than answering an open
 question, and a wrong guess exposes the gap just as well. The guess is a
@@ -63,6 +82,10 @@ itself skipped rather than silently passing.
   numbered criteria, each naming the command that checks it.
 - Nothing reaches `plan-from-spec` on a "sounds good" — approval was an
   explicit yes to a six-line restate and to the chosen approach.
+- No design question comes before you were asked for your tickets, docs
+  and earlier attempts.
+- An architectural spec reaches `plan-from-spec` only after a `grill-me`
+  pass.
 - You can hand the spec to `plan-from-spec` without needing to re-explain
   anything that was already asked and answered during spec-writing.
 - Six months later, someone reading the spec file understands why the

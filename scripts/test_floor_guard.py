@@ -108,6 +108,56 @@ class FloorGuardRepo(unittest.TestCase):
         self.write("pyproject.toml", "[tool.coverage.report]\nfail_under = 70\n")
         self.assertEqual(self.rules(), ["LOOSENED_THRESHOLD"])
 
+    # The TypeScript and Java dry runs (research/2026-11-26-*-spine-dry-run.md)
+    # tried each of these and the guard reported clean.
+    def test_node_test_option_and_context_skips_are_flagged(self) -> None:
+        self.write(
+            "tests/a.test.ts",
+            "test('a', { skip: true }, () => {});\n"
+            "test('b', { todo: 'later' }, () => {});\n"
+            "test('c', (t) => { t.skip(); });\n",
+        )
+        self.assertEqual(self.rules(), ["SKIPPED_TEST"] * 3)
+
+    def test_skip_todo_only_keys_in_test_data_are_silent(self) -> None:
+        self.write(
+            "tests/todos.test.ts",
+            "const item = { id: 1, todo: 'buy milk' };\n"
+            "test('filters', () => expect(filter(rows, { only: 'active' })).toEqual([]));\n"
+            "const page = { skip: '10', take: 5 };\n",
+        )
+        self.assertEqual(self.rules(), [])
+
+    def test_as_any_cast_is_a_suppression_but_prose_is_not(self) -> None:
+        self.write("src/a.ts", "const x = data as any;\nf(y as any as Foo);\n")
+        self.write("src/b.ts", "// works as any other handler\n")
+        self.assertEqual(self.rules(), ["SUPPRESSION"] * 2)
+
+    def test_disabled_test_timeout_is_relaxed_config(self) -> None:
+        self.write("package.json", '{"scripts": {"test": "node --test --test-timeout=0"}}\n')
+        self.assertEqual(self.rules(), ["RELAXED_CONFIG"])
+
+    def test_maven_and_gradle_test_bypass_is_relaxed_config(self) -> None:
+        self.write("pom.xml", "<testFailureIgnore>true</testFailureIgnore>\n<skipTests>true</skipTests>\n")
+        self.write("build.gradle.kts", "tasks.test { ignoreFailures = true }\n")
+        self.assertEqual(self.rules(), ["RELAXED_CONFIG"] * 3)
+
+    def test_removed_strictness_flag_is_relaxed_config(self) -> None:
+        self.write("pom.xml", "<compilerArgs><arg>-Werror</arg></compilerArgs>\n")
+        self.write("tsconfig.json", '{"compilerOptions": {\n  "strict": true\n}}\n')
+        self.commit("strict build")
+        self._git("branch", "-f", "main")
+        self.write("pom.xml", "<compilerArgs></compilerArgs>\n")
+        self.write("tsconfig.json", '{"compilerOptions": {\n}}\n')
+        self.assertEqual(self.rules(), ["RELAXED_CONFIG"] * 2)
+
+    def test_moving_a_strictness_flag_is_silent(self) -> None:
+        self.write("tsconfig.json", '{"compilerOptions": {\n  "strict": true\n}}\n')
+        self.commit("strict")
+        self._git("branch", "-f", "main")
+        self.write("tsconfig.json", '{"compilerOptions": {\n  "target": "es2022",\n  "strict": true\n}}\n')
+        self.assertEqual(self.rules(), [])
+
     def test_code_variable_named_lines_is_not_a_threshold(self) -> None:
         self.write("src/app.py", "lines = 10\n")
         self.commit("add lines")

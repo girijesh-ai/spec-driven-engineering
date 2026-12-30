@@ -13,6 +13,8 @@ or per bug (see `debug-systematically`). The test is written first because
 it's the only way to know the requirement was understood correctly before
 code exists to rationalize around.
 
+Not for: a standalone entry point. `implement` and `debug-systematically` call it at a seam.
+
 ## Before the first test
 
 - **Find the real test command.** Read the repo (`package.json`,
@@ -74,6 +76,11 @@ the most real one that works:
 
 Prefer SDK-style interfaces (`payments.charge(order)`) over generic ones
 (`http.post(url, body)`) at the boundary — they're easier to fake.
+
+For crash or rollback behaviour, exercise the real boundary: an injected
+exception is not process termination, and a mocked transaction call is not
+a database rollback. The test passes while a killed process still loses
+its record.
 
 ## Verification
 

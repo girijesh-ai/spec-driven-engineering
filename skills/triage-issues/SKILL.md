@@ -12,6 +12,8 @@ Tracker-agnostic: the states below apply whether the backlog lives in
 GitHub Issues, Linear, Jira, or a markdown file. This skill is about the
 decision at each transition, not about any specific tool's API.
 
+Not for: designing the fix for an item once it's picked. That's `spec-from-idea` or `debug-systematically`.
+
 ## States
 
 ```

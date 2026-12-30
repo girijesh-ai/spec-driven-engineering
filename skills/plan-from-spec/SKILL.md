@@ -24,6 +24,8 @@ doesn't actually deliver something checkable.
 - Before `implement` — implementing without a plan means no dependency
   ordering and no per-step verification, just improvisation
 
+Not for: work with no spec or confirmed design yet. Start with `spec-from-idea`.
+
 ## Process
 
 The plan is read by people as well as by `implement`. Call the Skill tool
